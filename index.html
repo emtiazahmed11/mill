@@ -2630,6 +2630,18 @@ html, body {
 #calculator #moneyTable th:nth-child(4), #calculator #moneyTable td:nth-child(4){ min-width:62px !important; width:24% !important; }
 #calculator #moneyTable td:nth-child(2) input, #calculator #moneyTable .name-input{ height:26px !important; font-size:12px !important; }
 #calculator #moneyTable th:nth-child(1), #calculator #moneyTable td.serial{ width:20px !important; min-width:18px !important; max-width:24px !important; font-size:9.5px !important; }
+
+/* ===== Hub: readable, minimal ===== */
+#hubOverlay .modal{background:#121b27 !important;color:#f3ede4 !important;}
+#hubOverlay .modal h3{color:#f3ede4 !important;font-size:16px !important;}
+#hubOverlay .ga-tab{color:#e8dfd0 !important;font-size:12px;padding:7px 12px;}
+#hubOverlay .ga-tab.on{color:#1b1a17 !important;}
+#hubOverlay .ga-card{color:#f3ede4 !important;background:rgba(255,255,255,.05) !important;}
+#hubOverlay .ga-h,#hubOverlay .ga-code,#hubOverlay b{color:#f3ede4 !important;}
+#hubOverlay .ga-small{color:#aeb8c4 !important;}
+#hubOverlay .ga-mut{color:#e8dfd0 !important;}
+#hubOverlay input,#hubOverlay .ga-sel{background:#0b121b !important;color:#f3ede4 !important;}
+#hubOverlay .ga-btn{margin-top:8px;}
 </style>
 </head>
 <body>
@@ -2987,7 +2999,7 @@ html, body {
 <div class="modal" id="passwordModal">
 <div id="pwLoadingView" style="display:none;">
 <h3>🔐 Password</h3>
-<p style="font-size:14px;color:#6b6560;margin:14px 0;text-align:center;">লোড হচ্ছে…</p>
+<p style="font-size:14px;color:#6b6560;margin:14px 0;text-align:center;">Loading…</p>
 <div class="modal-row"><button class="cancel" onclick="closePassword()">Cancel</button></div>
 </div>
 <div id="pwCreateView" style="display:none;">
@@ -3140,7 +3152,7 @@ html, body {
   <div class="modal" style="max-width:460px;padding:14px 14px 18px;border-radius:20px;position:relative;">
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
       <button type="button" class="cancel" onclick="gaCloseHub()" style="padding:9px 14px;border:0;border-radius:10px;font-weight:700;">← Back</button>
-      <h3 style="margin:0;flex:1;text-align:center;font-size:17px;">☁️ ওয়ার্কস্পেস ও অ্যাক্সেস</h3>
+      <h3 style="margin:0;flex:1;text-align:center;font-size:17px;">Workspace</h3>
       <span style="width:66px;"></span>
     </div>
     <div id="gaTabs" class="ga-tabs"></div>
@@ -12501,7 +12513,7 @@ function gaCreateCode(isNew){
 }
 function gaRegenCode(){
   if(!GA.uid || !CLOUD.db){ gaToast("ইন্টারনেট দরকার।", "warning"); return; }
-  if(!confirm("নতুন Access Code তৈরি করবেন?\nপুরোনো কোড আর কাজ করবে না এবং অপেক্ষমাণ অনুরোধ মুছে যাবে। আগে দেওয়া অনুমতি (Active Permissions) বহাল থাকবে।")) return;
+  if(!confirm("নতুন Access Code তৈরি করবেন?\nপুরোনো কোড আর কাজ করবে না এবং Pending মুছে যাবে। আগে দেওয়া অনুমতি (Active Permissions) বহাল থাকবে।")) return;
   var old = GA.code, u = GA.user, code = gaGenCode(), up = {};
   up["accessCodes/" + code] = u.uid;
   if(old){ up["accessCodes/" + old] = null; up["requestInbox/" + old] = null; }
@@ -12785,7 +12797,7 @@ function gaRender(){
   var o = document.getElementById("hubOverlay"); if(!o || o.style.display !== "block") return;
   var tabsEl = document.getElementById("gaTabs"), body = document.getElementById("gaBody"); if(!tabsEl || !body) return;
   var reqN = Object.keys(GA.requests).length, unread = gaUnreadCount();
-  var tabs = [["profile","প্রোফাইল",0],["access","অ্যাক্সেস",0],["requests","অনুরোধ",reqN],["notifs","নোটিফিকেশন",unread],["audit","অডিট",0]];
+  var tabs = [["profile","Profile",0],["access","Access",0],["requests","Requests",reqN],["notifs","Alerts",unread],["audit","Audit",0]];
   tabsEl.innerHTML = tabs.map(function(t){
     return '<button type="button" class="ga-tab' + (GA.tab === t[0] ? " on" : "") + '" onclick="gaTab(\'' + t[0] + '\')">' + t[1] + (t[2] ? ' <b class="ga-n">' + t[2] + '</b>' : "") + '</button>';
   }).join("");
@@ -12803,90 +12815,87 @@ function gaViewProfile(){
   var u = GA.user || {};
   var h = '<div class="ga-card"><div class="ga-row">' +
     (u.photoURL ? '<img src="' + gaEsc(u.photoURL) + '" alt="" referrerpolicy="no-referrer" style="width:44px;height:44px;border-radius:50%;">' : '') +
-    '<div style="flex:1;min-width:0;"><div style="font-weight:800;">' + gaEsc(u.displayName || "ব্যবহারকারী") + '</div><div class="ga-small" style="word-break:break-all;">' + gaEsc(u.email || "") + '</div></div></div></div>';
-  h += '<div class="ga-card"><div class="ga-h">আপনার Access Code</div><div class="ga-code">' + gaEsc(gaFmtCode(GA.code)) + '</div>' +
-    '<p class="ga-small" style="margin:8px 0;">এই কোড দিয়ে কেউ শুধু <b>অনুরোধ</b> পাঠাতে পারবে। আপনি অনুমোদন না দেওয়া পর্যন্ত কেউ কিছু দেখতে বা বদলাতে পারবে না।</p>' +
-    '<div class="ga-row"><button type="button" class="ga-btn" onclick="gaCopyCode()">কপি</button><button type="button" class="ga-btn ga-bad" onclick="gaRegenCode()">নতুন কোড তৈরি</button></div></div>';
+    '<div style="flex:1;min-width:0;"><div style="font-weight:800;">' + gaEsc(u.displayName || "User") + '</div><div class="ga-small" style="word-break:break-all;">' + gaEsc(u.email || "") + '</div></div></div></div>';
+  h += '<div class="ga-card"><div class="ga-h">Access Code</div><div class="ga-code">' + gaEsc(gaFmtCode(GA.code)) + '</div>' +
+    '<div class="ga-row"><button type="button" class="ga-btn" onclick="gaCopyCode()">Copy</button><button type="button" class="ga-btn ga-bad" onclick="gaRegenCode()">New code</button></div></div>';
   if(GA.ownerUid && GA.ownerUid !== GA.uid){
-    h += '<div class="ga-card"><div class="ga-small">এখন খোলা আছে: <b>' + gaEsc(GA.ownerLabel) + '</b> (' + gaPermLabel(GA.perm) + ')</div><button type="button" class="ga-btn ga-ok" style="margin-top:8px;" onclick="gaBackToMine()">আমার ওয়ার্কস্পেসে ফিরুন</button></div>';
+    h += '<div class="ga-card"><div class="ga-small">Viewing: <b>' + gaEsc(GA.ownerLabel) + '</b> (' + gaPermLabel(GA.perm) + ')</div><button type="button" class="ga-btn ga-ok" style="margin-top:8px;" onclick="gaBackToMine()">Back to mine</button></div>';
   }
-  h += '<div class="ga-card"><div class="ga-h">পুরোনো Workspace Code থেকে ডেটা আনুন</div>' +
-    '<p class="ga-small" style="margin:0 0 6px;">আগের সংস্করণের কোড দিলে ওই ডেটা আপনার অ্যাকাউন্টে মার্জ হবে (শুধু মাইগ্রেশনের সময়)।</p>' +
-    '<input id="gaLegacyCode" type="text" maxlength="24" autocomplete="off" autocapitalize="characters" placeholder="পুরোনো কোড" style="text-transform:uppercase;">' +
-    '<button type="button" class="ga-btn" onclick="gaImportLegacy(document.getElementById(\'gaLegacyCode\').value)">ডেটা আনুন</button></div>';
-  h += '<button type="button" class="ga-btn ga-bad" style="width:100%;" onclick="gaLogout()">লগআউট</button>';
+  h += '<div class="ga-card"><div class="ga-h">Import old data</div>' +
+    '<input id="gaLegacyCode" type="text" maxlength="24" autocomplete="off" autocapitalize="characters" placeholder="Old code" style="text-transform:uppercase;">' +
+    '<button type="button" class="ga-btn" onclick="gaImportLegacy(document.getElementById(\'gaLegacyCode\').value)">Import</button></div>';
+  h += '<button type="button" class="ga-btn ga-bad" style="width:100%;" onclick="gaLogout()">Logout</button>';
   return h;
 }
 function gaCopyCode(){
-  try{ navigator.clipboard.writeText(GA.code).then(function(){ gaToast("কোড কপি হয়েছে।", "success"); }); }catch(e){ gaToast(GA.code, "info"); }
+  try{ navigator.clipboard.writeText(GA.code).then(function(){ gaToast("Copied", "success"); }); }catch(e){ gaToast(GA.code, "info"); }
 }
 function gaViewAccess(){
-  var h = '<div class="ga-card"><div class="ga-h">অন্যের Workspace-এর অ্যাক্সেস চান</div>' +
-    '<input id="gaReqCode" type="text" maxlength="11" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="মালিকের Access Code" style="text-transform:uppercase;letter-spacing:.12em;font-weight:800;text-align:center;">' +
-    '<div class="ga-row"><select id="gaReqPerm" class="ga-sel" style="flex:1;"><option value="view">View (শুধু দেখা)</option><option value="edit">Edit (এডিট)</option></select>' +
-    '<button type="button" class="ga-btn" onclick="gaSendRequest()">অনুরোধ পাঠান</button></div>' +
-    '<p class="ga-small" style="margin:8px 0 0;">মালিক অনুমোদন দিলে এখানে “খুলুন” বোতাম আসবে।</p></div>';
+  var h = '<div class="ga-card"><div class="ga-h">Request access</div>' +
+    '<input id="gaReqCode" type="text" maxlength="11" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Owner access code" style="text-transform:uppercase;letter-spacing:.12em;font-weight:800;text-align:center;">' +
+    '<div class="ga-row"><select id="gaReqPerm" class="ga-sel" style="flex:1;"><option value="view">View only</option><option value="edit">Can edit</option></select>' +
+    '<button type="button" class="ga-btn" onclick="gaSendRequest()">Send</button></div>' +
+    '</div>';
   var pend = gaPending();
   if(pend.length){
-    h += '<div class="ga-h">অপেক্ষমাণ অনুরোধ</div>' + pend.map(function(p){
-      return '<div class="ga-card"><div class="ga-row"><div style="flex:1;"><b>' + gaEsc(gaFmtCode(p.code)) + '</b><div class="ga-small">' + gaPermLabel(p.perm) + ' · অনুমোদনের অপেক্ষায়</div></div>' +
-        '<button type="button" class="ga-btn ga-mut" onclick="gaCancelRequest(\'' + p.code + '\')">বাতিল</button></div></div>';
+    h += '<div class="ga-h">Pending</div>' + pend.map(function(p){
+      return '<div class="ga-card"><div class="ga-row"><div style="flex:1;"><b>' + gaEsc(gaFmtCode(p.code)) + '</b><div class="ga-small">' + gaPermLabel(p.perm) + ' · waiting</div></div>' +
+        '<button type="button" class="ga-btn ga-mut" onclick="gaCancelRequest(\'' + p.code + '\')">Cancel</button></div></div>';
     }).join("");
   }
   var keys = Object.keys(GA.myAccess);
-  h += '<div class="ga-h">আমার পাওয়া অ্যাক্সেস</div>';
-  if(!keys.length) h += '<p class="ga-small">কোনো অ্যাক্সেস নেই।</p>';
+  h += '<div class="ga-h">My access</div>';
+  if(!keys.length) h += '<p class="ga-small">None.</p>';
   keys.forEach(function(k){
     var e = GA.myAccess[k], active = e.status === "approved" && e.expiresAt > gaNow();
-    var st = e.status === "rejected" ? "প্রত্যাখ্যাত" : e.status === "revoked" ? "বাতিল" : (active ? gaPermLabel(e.perm) + " · মেয়াদ " + gaFmt(e.expiresAt) : "মেয়াদ শেষ");
-    h += '<div class="ga-card"><div class="ga-row"><div style="flex:1;min-width:0;"><b>' + gaEsc(e.ownerName || e.ownerEmail || "ব্যবহারকারী") + '</b><div class="ga-small">' + gaEsc(st) + '</div></div>' +
-      (active ? '<button type="button" class="ga-btn ga-ok" onclick="gaOpenForeign(\'' + k + '\')">খুলুন</button>' : '<button type="button" class="ga-btn ga-mut" onclick="gaDismissAccess(\'' + k + '\')">সরান</button>') + '</div></div>';
+    var st = e.status === "rejected" ? "Rejected" : e.status === "revoked" ? "Revoked" : (active ? gaPermLabel(e.perm) + " · until " + gaFmt(e.expiresAt) : "Expired");
+    h += '<div class="ga-card"><div class="ga-row"><div style="flex:1;min-width:0;"><b>' + gaEsc(e.ownerName || e.ownerEmail || "User") + '</b><div class="ga-small">' + gaEsc(st) + '</div></div>' +
+      (active ? '<button type="button" class="ga-btn ga-ok" onclick="gaOpenForeign(\'' + k + '\')">Open</button>' : '<button type="button" class="ga-btn ga-mut" onclick="gaDismissAccess(\'' + k + '\')">Remove</button>') + '</div></div>';
   });
   return h;
 }
 function gaViewRequests(){
-  var h = '<div class="ga-h">আসা অনুরোধ</div>', rk = Object.keys(GA.requests);
-  if(!rk.length) h += '<p class="ga-small">কোনো অপেক্ষমাণ অনুরোধ নেই।</p>';
+  var h = '<div class="ga-h">Incoming</div>', rk = Object.keys(GA.requests);
+  if(!rk.length) h += '<p class="ga-small">None.</p>';
   rk.forEach(function(k){
     var r = GA.requests[k];
-    h += '<div class="ga-card"><b>' + gaEsc(r.name || "নাম নেই") + '</b><div class="ga-small" style="word-break:break-all;">' + gaEsc(r.email) + ' · ' + gaEsc(gaFmt(r.ts)) + '</div>' +
-      '<div class="ga-small">চেয়েছে: <b>' + gaPermLabel(r.perm) + '</b></div>' +
-      '<div class="ga-row" style="margin:8px 0;"><select id="gaP_' + k + '" class="ga-sel"><option value="view"' + (r.perm !== "edit" ? " selected" : "") + '>View দিন</option><option value="edit"' + (r.perm === "edit" ? " selected" : "") + '>Edit দিন</option></select>' +
+    h += '<div class="ga-card"><b>' + gaEsc(r.name || "No name") + '</b><div class="ga-small" style="word-break:break-all;">' + gaEsc(r.email) + ' · ' + gaEsc(gaFmt(r.ts)) + '</div>' +
+      '<div class="ga-row" style="margin:8px 0;"><select id="gaP_' + k + '" class="ga-sel"><option value="view"' + (r.perm !== "edit" ? " selected" : "") + '>View</option><option value="edit"' + (r.perm === "edit" ? " selected" : "") + '>Edit</option></select>' +
       '<select id="gaD_' + k + '" class="ga-sel">' + gaDurOpts(r.perm === "edit" ? 86400000 : 604800000) + '</select></div>' +
       '<div class="ga-row"><button type="button" class="ga-btn ga-ok" onclick="gaDecide(\'' + k + '\',true)">Approve</button><button type="button" class="ga-btn ga-bad" onclick="gaDecide(\'' + k + '\',false)">Reject</button></div></div>';
   });
-  h += '<div class="ga-h" style="margin-top:14px;">চালু অনুমতি (Active Permissions)</div>';
+  h += '<div class="ga-h" style="margin-top:14px;">Active</div>';
   var gk = Object.keys(GA.grants);
-  if(!gk.length) h += '<p class="ga-small">কেউ আপনার ওয়ার্কস্পেসে যুক্ত নেই।</p>';
+  if(!gk.length) h += '<p class="ga-small">None.</p>';
   gk.forEach(function(k){
     var g = GA.grants[k], live = g.expiresAt > gaNow();
     h += '<div class="ga-card"><div class="ga-row"><div style="flex:1;min-width:0;"><b>' + gaEsc(g.name || g.email) + '</b><div class="ga-small" style="word-break:break-all;">' + gaEsc(g.email) + '</div>' +
-      '<div class="ga-small">' + gaPermLabel(g.perm) + ' · ' + (live ? "মেয়াদ " + gaEsc(gaFmt(g.expiresAt)) : "মেয়াদ শেষ") + '</div></div>' +
-      (live ? '<button type="button" class="ga-btn ga-bad" onclick="gaRevoke(\'' + k + '\')">Revoke</button>' : '<button type="button" class="ga-btn ga-mut" onclick="gaRemoveGrantRecord(\'' + k + '\')">সরান</button>') + '</div></div>';
+      '<div class="ga-small">' + gaPermLabel(g.perm) + ' · ' + (live ? "until " + gaEsc(gaFmt(g.expiresAt)) : "Expired") + '</div></div>' +
+      (live ? '<button type="button" class="ga-btn ga-bad" onclick="gaRevoke(\'' + k + '\')">Revoke</button>' : '<button type="button" class="ga-btn ga-mut" onclick="gaRemoveGrantRecord(\'' + k + '\')">Remove</button>') + '</div></div>';
   });
   return h;
 }
 function gaNotifText(n){
-  var who = gaEsc(n.actorName || n.actorEmail || "কেউ"), p = n.perm ? " (" + gaPermLabel(n.perm) + ")" : "";
+  var who = gaEsc(n.actorName || n.actorEmail || "Someone"), p = n.perm ? " (" + gaPermLabel(n.perm) + ")" : "";
   switch(n.type){
-    case "access_request": return who + " আপনার ওয়ার্কস্পেসে " + gaPermLabel(n.perm) + " অ্যাক্সেস চেয়েছে";
-    case "decision_approved": return "আপনি " + who + "-এর অনুরোধ অনুমোদন করেছেন" + p;
-    case "decision_rejected": return "আপনি " + who + "-এর অনুরোধ প্রত্যাখ্যান করেছেন";
-    case "revoked": return "আপনি " + who + "-এর অ্যাক্সেস বাতিল করেছেন";
-    case "access_open": return who + " আপনার ওয়ার্কস্পেস খুলেছে" + p;
-    case "access_edit": return who + " আপনার ডেটা এডিট করেছে";
+    case "access_request": return who + " requested " + gaPermLabel(n.perm) + " access";
+    case "decision_approved": return "Approved " + who + p;
+    case "decision_rejected": return "Rejected " + who;
+    case "revoked": return "Revoked " + who;
+    case "access_open": return who + " opened your workspace" + p;
+    case "access_edit": return who + " edited your data";
     default: return who + " · " + gaEsc(n.type);
   }
 }
 function gaViewNotifs(){
   var ids = Object.keys(GA.notifs).sort(function(a,b){ return (GA.notifs[b].ts||0) - (GA.notifs[a].ts||0); });
-  var h = '<div class="ga-row" style="justify-content:space-between;margin-bottom:8px;"><div class="ga-h" style="margin:0;">নোটিফিকেশন</div><button type="button" class="ga-btn ga-mut" onclick="gaMarkAllRead()">সব পড়া</button></div>';
-  if(!ids.length) h += '<p class="ga-small">কোনো নোটিফিকেশন নেই।</p>';
+  var h = '<div class="ga-row" style="justify-content:space-between;margin-bottom:8px;"><div class="ga-h" style="margin:0;">Alerts</div><button type="button" class="ga-btn ga-mut" onclick="gaMarkAllRead()">Mark all read</button></div>';
+  if(!ids.length) h += '<p class="ga-small">None.</p>';
   ids.forEach(function(id){
     var n = GA.notifs[id];
     h += '<div class="ga-card" style="' + (n.read === false ? "border-color:#c9a86c;" : "opacity:.8;") + '" onclick="gaMarkRead(\'' + id + '\')">' +
       (n.read === false ? '<span class="ga-dot"></span>' : '') + '<div>' + gaNotifText(n) + '</div><div class="ga-small">' + gaEsc(gaFmt(n.ts)) + (n.actorEmail ? " · " + gaEsc(n.actorEmail) : "") + '</div>' +
-      (n.type === "access_request" ? '<button type="button" class="ga-btn" style="margin-top:6px;" onclick="event.stopPropagation();gaTab(\'requests\')">বিস্তারিত / Approve</button>' : '') + '</div>';
+      (n.type === "access_request" ? '<button type="button" class="ga-btn" style="margin-top:6px;" onclick="event.stopPropagation();gaTab(\'requests\')">Review</button>' : '') + '</div>';
   });
   return h;
 }
@@ -12903,17 +12912,17 @@ function gaLoadAudit(){
   }).catch(function(){ GA.auditCache = {}; gaRender(); });
 }
 function gaViewAudit(){
-  if(GA.auditCache == null) return '<p class="ga-small">লোড হচ্ছে…</p>';
+  if(GA.auditCache == null) return '<p class="ga-small">Loading…</p>';
   var ids = Object.keys(GA.auditCache).sort(function(a,b){ return (GA.auditCache[b].ts||0) - (GA.auditCache[a].ts||0); });
-  var h = '<div class="ga-row" style="justify-content:space-between;margin-bottom:8px;"><div class="ga-h" style="margin:0;">অডিট লগ (শেষ ৫০)</div><button type="button" class="ga-btn ga-mut" onclick="gaLoadAudit()">রিফ্রেশ</button></div>';
-  if(!ids.length) h += '<p class="ga-small">কোনো এন্ট্রি নেই।</p>';
+  var h = '<div class="ga-row" style="justify-content:space-between;margin-bottom:8px;"><div class="ga-h" style="margin:0;">Audit log</div><button type="button" class="ga-btn ga-mut" onclick="gaLoadAudit()">Refresh</button></div>';
+  if(!ids.length) h += '<p class="ga-small">None.</p>';
   ids.forEach(function(id){
-    var a = GA.auditCache[id], lbl = a.type === "open" ? "ওয়ার্কস্পেস খুলেছে" : a.type === "edit_before" ? "এডিটের আগে (স্ন্যাপশট সারাংশ)" : a.type === "edit_done" ? "এডিট সম্পন্ন" : a.type;
+    var a = GA.auditCache[id], lbl = a.type === "open" ? "Opened workspace" : a.type === "edit_before" ? "Before edit" : a.type === "edit_done" ? "Edit done" : a.type;
     var cnt = function(o){ return o ? Object.keys(o).map(function(k){ return k + ":" + (o[k] && o[k].c); }).join(" ") : ""; };
     h += '<div class="ga-card"><b>' + gaEsc(lbl) + '</b> <span class="ga-small">(' + gaPermLabel(a.perm) + ')</span><div class="ga-small">' + gaEsc(a.actorName || "") + ' · ' + gaEsc(a.actorEmail || "") + '<br>' + gaEsc(gaFmt(a.ts)) + '</div>' +
-      (a.changed ? '<div class="ga-small">পরিবর্তিত: ' + gaEsc(a.changed) + '</div>' : '') +
-      (a.before ? '<div class="ga-small">আগে: ' + gaEsc(cnt(a.before)) + '</div>' : '') +
-      (a.after ? '<div class="ga-small">পরে: ' + gaEsc(cnt(a.after)) + '</div>' : '') + '</div>';
+      (a.changed ? '<div class="ga-small">Changed: ' + gaEsc(a.changed) + '</div>' : '') +
+      (a.before ? '<div class="ga-small">Before: ' + gaEsc(cnt(a.before)) + '</div>' : '') +
+      (a.after ? '<div class="ga-small">After: ' + gaEsc(cnt(a.after)) + '</div>' : '') + '</div>';
   });
   return h;
 }
